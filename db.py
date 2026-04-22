@@ -21,6 +21,7 @@ Table schema expected:
     server_name     VARCHAR(255),
     ssh_user        VARCHAR(255) DEFAULT 'master',
     ssh_private_key TEXT NOT NULL,
+    ssh_password    TEXT NULL,
     connected       TINYINT(1) DEFAULT 0,
     is_active       TINYINT(1) DEFAULT 1,
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -79,6 +80,23 @@ def lookup_server_by_ip(ip: str) -> dict | None:
             return cursor.fetchone()
 
 
+def lookup_server_by_ip_any_status(ip: str) -> dict | None:
+    """
+    Look up a server by IP including inactive rows (is_active = 0).
+
+    Returns dict with customer_id, server_ip, ssh_user, server_name, connected, is_active
+    or None if no row exists for this IP.
+    """
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT customer_id, server_ip, ssh_user, server_name, connected, is_active "
+                "FROM servers WHERE server_ip = %s",
+                (ip,),
+            )
+            return cursor.fetchone()
+
+
 def get_ssh_key_for_server(ip: str) -> dict | None:
     """
     Get the SSH private key for a connected server by IP.
@@ -87,24 +105,8 @@ def get_ssh_key_for_server(ip: str) -> dict | None:
     with get_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute(
-                "SELECT customer_id, server_ip, ssh_user, ssh_private_key "
+                "SELECT customer_id, server_ip, ssh_user, ssh_private_key, ssh_password "
                 "FROM servers WHERE server_ip = %s AND is_active = 1 AND connected = 1",
                 (ip,),
-            )
-            return cursor.fetchone()
-
-
-def get_ssh_key_by_customer(customer_id: str) -> dict | None:
-    """
-    Get the SSH private key for a customer (first connected server).
-    Only returns keys for servers where connected = 1.
-    """
-    with get_connection() as conn:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "SELECT customer_id, server_ip, ssh_user, ssh_private_key "
-                "FROM servers WHERE customer_id = %s AND is_active = 1 AND connected = 1 "
-                "ORDER BY id LIMIT 1",
-                (customer_id,),
             )
             return cursor.fetchone()

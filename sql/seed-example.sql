@@ -1,0 +1,13 @@
+-- Example rows (edit IPs and replace ssh_private_key with a real PEM for production).
+-- connected = 1 → Case A (remote exec via /exec/run). connected = 0 → Case B (deny until UI connect).
+
+-- INSERT INTO servers (customer_id, server_ip, server_name, ssh_user, ssh_private_key, connected, is_active)
+-- VALUES (
+--   'demo-customer',
+--   '203.0.113.10',
+--   'demo-server',
+--   'master',
+--   '-----BEGIN OPENSSH PRIVATE KEY-----\nREPLACE_WITH_REAL_KEY\n-----END OPENSSH PRIVATE KEY-----\n',
+--   0,
+--   1
+-- );

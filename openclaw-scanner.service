@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenClaw Security Scanner (Flask API)
+Documentation=file:///root/openclaw-scanner/README.md
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/openclaw-scanner
+EnvironmentFile=-/root/openclaw-scanner/.env
+ExecStart=/root/openclaw-scanner/.venv/bin/python /root/openclaw-scanner/app.py
+Restart=on-failure
+RestartSec=3
+
+# Bind is 0.0.0.0:5000 in app.py; restrict with firewall if needed.
+[Install]
+WantedBy=multi-user.target
